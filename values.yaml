@@ -30,11 +30,11 @@ image:
   repository: "opencloudeu/opencloud-rolling"
   # -- Image tag, kept in sync with the digest by Renovate.
   # @default -- pinned, see values.yaml
-  tag: "9.2.0"
+  tag: "9.3.0"
   # -- Multi-arch index digest of the tag. Takes precedence over the tag;
   # clear it to float on the tag instead.
   # @default -- pinned, see values.yaml
-  digest: "sha256:99698aea6bd88cf28004c773941cf69e2d24da136a3a45f9819b90b60506d14d"
+  digest: "sha256:2d3d00e9715293da453c06a5120624eb502fc78ecfe82226da6cb56ff0963278"
   pullPolicy: "IfNotPresent"
   pullSecrets: []
 
@@ -597,11 +597,11 @@ radicale:
     repository: "opencloudeu/radicale"
     # -- Image tag, kept in sync with the digest by Renovate.
     # @default -- pinned, see values.yaml
-    tag: "v3.9.2"
+    tag: "v3.9.3"
     # -- Multi-arch index digest of the tag. Takes precedence over the tag;
     # clear it to float on the tag instead.
     # @default -- pinned, see values.yaml
-    digest: "sha256:ce1a5eacefe2d65bda006d6be0d77561f0fabac4d9b25c6069bfe8e11a5ff7ab"
+    digest: "sha256:e4c0a89c6c00f894c2b4a27daf64f985443e65e8c5ea6f2f397f35eedef7d313"
     pullPolicy: "IfNotPresent"
     pullSecrets: []
   # -- Replaces the generated Radicale configuration file entirely when set.
@@ -678,11 +678,11 @@ tika:
     repository: "apache/tika"
     # -- Image tag, kept in sync with the digest by Renovate.
     # @default -- pinned, see values.yaml
-    tag: "4.2.0"
+    tag: "4.3.0"
     # -- Multi-arch index digest of the tag. Takes precedence over the tag;
     # clear it to float on the tag instead.
     # @default -- pinned, see values.yaml
-    digest: "sha256:0f0fbd7f053a2a9941b816ce6d6974493f5527f40c4d3491f9c2cecec30e612c"
+    digest: "sha256:12c38d08541b5cfc5b2da7c1da8f561444fefed96a34ced42d3241c98f073864"
     pullPolicy: "IfNotPresent"
     pullSecrets: []
   resources:

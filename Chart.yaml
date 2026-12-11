@@ -3,10 +3,10 @@ apiVersion: "v2"
 name: "opencloud"
 description: "Helm chart for OpenCloud, the file sync and share platform"
 type: "application"
-version: "0.7.2"
+version: "0.7.3"
 # Kept in step with image.tag in values.yaml.
 # renovate: image=docker.io/opencloudeu/opencloud-rolling
-appVersion: "9.2.0"
+appVersion: "9.3.0"
 kubeVersion: ">=1.27.0-0"
 home: "https://github.com/s7n-systems/opencloud-chart"
 icon: "https://raw.githubusercontent.com/opencloud-eu/opencloud-compose/main/config/keycloak/themes/opencloud/login/resources/img/logo.svg"
@@ -37,7 +37,7 @@ annotations:
   artifacthub.io/license: "Apache-2.0"
   artifacthub.io/category: "storage"
   artifacthub.io/prerelease: "false"
-  artifacthub.io/containsSecurityUpdates: "false"
+  artifacthub.io/containsSecurityUpdates: "true"
   artifacthub.io/links: |
     - name: "OpenCloud documentation"
       url: "https://docs.opencloud.eu"
@@ -45,19 +45,24 @@ annotations:
       url: "https://github.com/s7n-systems/opencloud-chart/blob/main/docs/upgrading.md"
   artifacthub.io/images: |
     - name: "opencloud"
-      image: "docker.io/opencloudeu/opencloud-rolling:9.2.0@sha256:99698aea6bd88cf28004c773941cf69e2d24da136a3a45f9819b90b60506d14d"
+      image: "docker.io/opencloudeu/opencloud-rolling:9.3.0@sha256:2d3d00e9715293da453c06a5120624eb502fc78ecfe82226da6cb56ff0963278"
     - name: "yjs"
       image: "docker.io/opencloudeu/yjs:1.1.1@sha256:370ea8387e7896470b0c52d38769359ad5772d79a403d1bb5eb6d047b0789b35"
     - name: "radicale"
-      image: "docker.io/opencloudeu/radicale:v3.9.2@sha256:ce1a5eacefe2d65bda006d6be0d77561f0fabac4d9b25c6069bfe8e11a5ff7ab"
+      image: "docker.io/opencloudeu/radicale:v3.9.3@sha256:e4c0a89c6c00f894c2b4a27daf64f985443e65e8c5ea6f2f397f35eedef7d313"
     - name: "tika"
-      image: "docker.io/apache/tika:4.2.0@sha256:0f0fbd7f053a2a9941b816ce6d6974493f5527f40c4d3491f9c2cecec30e612c"
+      image: "docker.io/apache/tika:4.3.0@sha256:12c38d08541b5cfc5b2da7c1da8f561444fefed96a34ced42d3241c98f073864"
   artifacthub.io/changes: |
+    - kind: "security"
+      description: "Update OpenCloud to 9.3.0, which fixes three security advisories"
+      links:
+        - name: "OpenCloud 9.3.0 release notes"
+          url: "https://github.com/opencloud-eu/opencloud/releases/tag/v9.3.0"
     - kind: "changed"
-      description: "Update Radicale to 3.9.2: LDAP over TLS sends SNI, unique CalDAV/CardDAV getctag values and sharing fixes"
+      description: "Update Radicale to 3.9.3 and Tika to 4.3.0"
       links:
         - name: "Radicale changelog"
           url: "https://github.com/Kozea/Radicale/blob/master/CHANGELOG.md"
-    - kind: "changed"
-      description: "Tika 4.2.0 pinned to a newer build of the same version"
+        - name: "Tika changelog"
+          url: "https://github.com/apache/tika/blob/main/CHANGES.txt"
 ...
