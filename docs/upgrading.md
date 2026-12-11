@@ -2,6 +2,14 @@
 
 Before an upgrade, back up config and data volumes, external service secrets and any S3 data. Test restoration. Review upstream application release notes as well as chart changes.
 
+## Chart 0.7.3: OpenCloud 9.3.0
+
+No steps are needed. The chart's values and templates are unchanged.
+
+- **OpenCloud:** updated from 9.2.0 to 9.3.0, which fixes three security advisories. The PDF viewer becomes an editor (sign, annotate, fill in forms) without any setting. Automatic cleanup of old file versions and the new audit log are optional and are switched on with environment variables in `extraEnv`. See the [release notes](https://github.com/opencloud-eu/opencloud/releases/tag/v9.3.0).
+- **Radicale:** updated from 3.9.2 to 3.9.3, bug fixes and new optional authentication settings. See the [changelog](https://github.com/Kozea/Radicale/blob/master/CHANGELOG.md).
+- **Tika:** updated from 4.2.0 to 4.3.0. See the [changelog](https://github.com/apache/tika/blob/main/CHANGES.txt).
+
 ## Chart 0.7.2: Radicale 3.9.2
 
 No steps are needed.

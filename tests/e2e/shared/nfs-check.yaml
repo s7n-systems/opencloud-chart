@@ -135,7 +135,7 @@ spec:
           topologyKey: "kubernetes.io/hostname"
   containers:
     - name: "check"
-      image: "docker.io/library/python:3.15-alpine@sha256:0f9552bb28711333da16915ec146f5e6bb44a7fdac9ced15dc17c2e0206346dd"
+      image: "docker.io/library/python:3.15-alpine@sha256:b46dfd4fb463bacd6f036b9d3aa7022cd407eefcee67e238ae25d8ce5817b4e3"
       command: ["python3", "/check/check.py", "holder"]
       volumeMounts:
         - {name: "shared", mountPath: "/shared"}
@@ -161,7 +161,7 @@ spec:
           topologyKey: "kubernetes.io/hostname"
   containers:
     - name: "check"
-      image: "docker.io/library/python:3.15-alpine@sha256:0f9552bb28711333da16915ec146f5e6bb44a7fdac9ced15dc17c2e0206346dd"
+      image: "docker.io/library/python:3.15-alpine@sha256:b46dfd4fb463bacd6f036b9d3aa7022cd407eefcee67e238ae25d8ce5817b4e3"
       command: ["python3", "/check/check.py", "checker"]
       volumeMounts:
         - {name: "shared", mountPath: "/shared"}

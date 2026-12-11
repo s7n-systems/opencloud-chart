@@ -43,8 +43,8 @@ web:
       image:
         registry: "docker.io"
         repository: "opencloudeu/web-extensions"
-        tag: "unzip-2.2.1"
-        digest: "sha256:9a71251417a4e76dafa15fcddff9540cbdcdbf0813ac347049e900654a3df448"
+        tag: "unzip-2.2.3"
+        digest: "sha256:6ad5fc4742f3a867276ff245710d220ccc78b998ce687e9cfb0de7f8e99eb61b"
   appsConfig:
     maps:
       config:

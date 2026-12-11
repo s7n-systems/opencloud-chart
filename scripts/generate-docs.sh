@@ -9,7 +9,7 @@ if [ "$#" -gt 1 ] || { [ "$#" -eq 1 ] && [ "$1" != "--check" ]; }; then
 fi
 
 chart="$(cd "$(dirname "$0")/.." && pwd)"
-image=docker.io/jnorwood/helm-docs:v1.14.2@sha256:7e562b49ab6b1dbc50c3da8f2dd6ffa8a5c6bba327b1c6335cc15ce29267979c
+image=docker.io/jnorwood/helm-docs:v1.15.1@sha256:7461e4371ac7fe04f1d7057d65f4c3b60c15e3c3485c246a793e82a4ae58d60a
 
 generated="$(mktemp)"
 trap 'rm -f "$generated"' EXIT
