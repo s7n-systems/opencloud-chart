@@ -2,6 +2,14 @@
 
 Before an upgrade, back up config and data volumes, external service secrets and any S3 data. Test restoration. Review upstream application release notes as well as chart changes.
 
+## Chart 0.7.4: autoscaling check, existingClaim migration
+
+No steps are needed.
+
+- **Images:** Radicale 3.9.3 pinned to a newer build of the same version, with an updated Python base image.
+- **Autoscaling:** a frontend container that sets only a CPU or memory limit now passes the autoscaling check, since Kubernetes uses the limit as its request.
+- **Docs:** [switching a running release to existingClaim](#switching-a-running-release-to-existingclaim) describes how to take over the claims the StatefulSets created.
+
 ## Chart 0.7.3: OpenCloud 9.3.0
 
 No steps are needed. The chart's values and templates are unchanged.
@@ -103,7 +111,55 @@ This is a storage migration, not just a topology change. Kubernetes cannot chang
 1. Stop traffic and all writers, and take a consistent backup.
 2. Prepare the target claim. Copy data if necessary, preserving ownership and extended attributes. Shared mode requires suitable `ReadWriteMany` storage.
 3. Set `persistence.data.existingClaim` to the claim holding the data. Set `shared` and the replica count for the target topology. Preserve the config claim as well.
-4. Recreate the StatefulSet with the new volume layout during the maintenance window. Verify claim retention before deleting anything; do not delete the data claims.
+4. Recreate the StatefulSet with the new volume layout during the maintenance window, as described in [Switching a running release to existingClaim](#switching-a-running-release-to-existingclaim). Verify claim retention before deleting anything; do not delete the data claims.
 5. Verify files, shares, search and uploads before reopening access. Retain the backup until the migration is confirmed.
 
 A shared claim created by the chart has `helm.sh/resource-policy: keep`; it remains after the chart stops declaring it. Manage its ownership explicitly if it will be used by another release.
+
+## Switching a running release to existingClaim
+
+A new installation can use `persistence.config.existingClaim`, `persistence.data.existingClaim` and `radicale.persistence.existingClaim` directly. A running release has StatefulSets whose claim templates created the claims, and Kubernetes does not allow changing a StatefulSet's claim templates: a plain `helm upgrade` with `existingClaim` fails. Recreate the StatefulSet without touching its pod or volumes.
+
+The templates created these claims, with `<fullname>` usually the release name:
+
+| StatefulSet | Claims |
+|---|---|
+| `<fullname>` (OpenCloud, the storage pod in `topology: split`) | `config-<fullname>-0` (unless `persistence.config.enabled: false`), `data-<fullname>-0` |
+| `<fullname>-radicale` | `data-<fullname>-radicale-0` |
+
+Here `<fullname>` is `opencloud`, the namespace `files`, and both OpenCloud claims are taken over:
+
+1. Back up the config and data volumes.
+2. Make sure deleting the StatefulSet cannot delete the claims. With `persistence.retentionPolicy.whenDeleted: Delete`, first upgrade with `Retain` (or remove the setting) and wait until the claims have no owner:
+
+   ```sh
+   kubectl -n files get pvc config-opencloud-0 data-opencloud-0 \
+     -o custom-columns=NAME:.metadata.name,OWNERS:.metadata.ownerReferences   # OWNERS must be <none>
+   ```
+
+   To keep a volume even if its claim is ever deleted, also set its PersistentVolume's reclaim policy to `Retain`:
+
+   ```sh
+   kubectl patch pv "$(kubectl -n files get pvc data-opencloud-0 -o jsonpath='{.spec.volumeName}')" \
+     -p '{"spec":{"persistentVolumeReclaimPolicy":"Retain"}}'
+   ```
+
+3. Delete only the StatefulSet object. The pod keeps running and the claims stay:
+
+   ```sh
+   kubectl -n files delete statefulset opencloud --cascade=orphan
+   ```
+
+4. Upgrade with the claims, using the same values otherwise:
+
+   ```sh
+   helm upgrade opencloud oci://ghcr.io/s7n-systems/charts/opencloud --version <version> -n files -f my-values.yaml \
+     --set persistence.config.existingClaim=config-opencloud-0 \
+     --set persistence.data.existingClaim=data-opencloud-0
+   ```
+
+   The new StatefulSet adopts the running pod and replaces it once, now mounting the claims directly. OpenCloud, or in `topology: split` the storage pod, is unavailable while it restarts.
+
+For Radicale, use the same steps with `radicale.persistence.retentionPolicy`, the StatefulSet `opencloud-radicale` and `radicale.persistence.existingClaim=data-opencloud-radicale-0`.
+
+The reverse direction, from `existingClaim` back to the claim templates, needs the same recreation (steps 3 and 4 without the `--set`). A template adopts an existing claim only if it has the name from the table.

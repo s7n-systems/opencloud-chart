@@ -265,7 +265,8 @@ WEB_HTTP: 9100
 {{- fail "frontend.autoscaling needs targetCPUUtilizationPercentage, targetMemoryUtilizationPercentage or metrics" -}}
 {{- end -}}
 {{- /* Utilization is relative to the requests of every container that runs in
-       the pod: without one, the HPA cannot compute it and does not scale. */ -}}
+       the pod: without one, the HPA cannot compute it and does not scale. A
+       container with only a limit gets the limit as its request. */ -}}
 {{- $containers := list (dict "name" "frontend.resources" "resources" .Values.frontend.resources) -}}
 {{- range .Values.frontend.sidecars -}}
 {{- $containers = append $containers (dict "name" (printf "frontend.sidecars %s" (toString .name)) "resources" .resources) -}}
@@ -278,8 +279,9 @@ WEB_HTTP: 9100
 {{- range $resource, $target := dict "cpu" $autoscaling.targetCPUUtilizationPercentage "memory" $autoscaling.targetMemoryUtilizationPercentage -}}
 {{- if $target -}}
 {{- range $containers -}}
-{{- if not (dig "requests" $resource "" (.resources | default dict)) -}}
-{{- fail (printf "frontend.autoscaling scales on %s use relative to the requests of every container in the pod: set resources.requests.%s for %s" $resource $resource .name) -}}
+{{- $r := .resources | default dict -}}
+{{- if not (or (dig "requests" $resource "" $r) (dig "limits" $resource "" $r)) -}}
+{{- fail (printf "frontend.autoscaling scales on %s use relative to the requests of every container in the pod: set resources.requests.%s (or limits.%s) for %s" $resource $resource $resource .name) -}}
 {{- end -}}
 {{- end -}}
 {{- end -}}

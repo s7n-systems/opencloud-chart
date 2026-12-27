@@ -12,9 +12,9 @@ KYVERNO=ghcr.io/kyverno/kyverno-cli:v1.20.0@sha256:bd2b8b7c9d550ecf04e0bacaf351a
 KUBECONFORM=ghcr.io/yannh/kubeconform:v0.8.0@sha256:faffaf43f95aa6425306e1ab8d6fcad72acb9049158f38e574c085ea1ec0f64e
 # Schemas of the custom resources the chart renders (HTTPRoute, ServiceMonitor),
 # from the community catalog at a pinned commit. A kind without a schema fails.
-CRD_SCHEMAS_REF=d2e317b7e8745be8edec578f8fab731be1a4a345
+CRD_SCHEMAS_REF=b2fda0af6c83ddb67f0f3190d0170c5daac622e6
 # The oldest Kubernetes version Chart.yaml declares (kubeVersion), and a current one.
-KUBERNETES_VERSIONS=(1.27.0 1.37.0)
+KUBERNETES_VERSIONS=(1.27.0 1.38.0)
 
 kyverno() {
   docker run --rm -v "$chart/policies/kyverno:/policies:ro" -v "$chart/tests/policy:/tests:ro" \
