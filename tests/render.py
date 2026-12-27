@@ -1218,16 +1218,22 @@ class ReviewChecks(unittest.TestCase):
         sidecar = {'name': 'shipper', 'image': 'x', 'resources': {'requests': {'cpu': '10m', 'memory': '16Mi'}}}
         self.hpa({}, sidecars=[sidecar])
         for extra, message in [
-            ({'frontend': {'autoscaling': {'enabled': True}, 'sidecars': [{'name': 'shipper', 'image': 'x'}]}}, 'requests.cpu for frontend.sidecars shipper'),
+            ({'frontend': {'autoscaling': {'enabled': True}, 'sidecars': [{'name': 'shipper', 'image': 'x'}]}}, 'requests.cpu (or limits.cpu) for frontend.sidecars shipper'),
             ({'frontend': {'autoscaling': {'enabled': True}}, 'extraInitContainers': [{'name': 'proxy', 'image': 'x', 'restartPolicy': 'Always'}]},
-             'requests.cpu for extraInitContainers proxy (a native sidecar)'),
+             'requests.cpu (or limits.cpu) for extraInitContainers proxy (a native sidecar)'),
             ({'frontend': {'autoscaling': {'enabled': True, 'targetMemoryUtilizationPercentage': 70}, 'sidecars': [{**sidecar, 'resources': {'requests': {'cpu': '10m'}}}]}},
-             'requests.memory for frontend.sidecars shipper'),
-            ({'frontend': {'autoscaling': {'enabled': True}, 'resources': {'requests': {'cpu': None, 'memory': '1Gi'}}}}, 'requests.cpu for frontend.resources'),
+             'requests.memory (or limits.memory) for frontend.sidecars shipper'),
+            ({'frontend': {'autoscaling': {'enabled': True}, 'resources': {'requests': {'cpu': None, 'memory': '1Gi'}}}}, 'requests.cpu (or limits.cpu) for frontend.resources'),
+            # A limit counts only for its own resource.
+            ({'frontend': {'autoscaling': {'enabled': True}, 'sidecars': [{**sidecar, 'resources': {'limits': {'memory': '32Mi'}}}]}},
+             'requests.cpu (or limits.cpu) for frontend.sidecars shipper'),
             ({'frontend': {'autoscaling': {'enabled': True, 'targetCPUUtilizationPercentage': ''}}}, 'needs targetCPUUtilizationPercentage'),
         ]:
             with self.subTest(message=message):
                 self.assertIn(message, self.split(extra, succeeds=False))
+        # Kubernetes uses a limit as the request when only the limit is set.
+        self.hpa({}, sidecars=[{**sidecar, 'resources': {'limits': {'cpu': '100m'}}}])
+        self.hpa({'targetMemoryUtilizationPercentage': 70}, resources={'requests': {'cpu': None, 'memory': None}, 'limits': {'cpu': '1', 'memory': '1Gi'}})
         # Ordinary init containers finish before the pod runs and do not count.
         self.split({'frontend': {'autoscaling': {'enabled': True}}, 'extraInitContainers': [{'name': 'copy', 'image': 'x'}]})
         # Without autoscaling nothing is required.

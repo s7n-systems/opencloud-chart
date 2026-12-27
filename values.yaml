@@ -361,11 +361,12 @@ frontend:
     maxReplicas: 10
     # -- Average CPU use, in percent of the CPU requests, above which pods are
     # added. Empty disables this target. Every frontend container, sidecars
-    # included, needs resources.requests.cpu: the HPA cannot compute
-    # utilization if one lacks it.
+    # included, needs resources.requests.cpu (or limits.cpu, which Kubernetes
+    # then uses as the request): the HPA cannot compute utilization if one
+    # lacks it.
     targetCPUUtilizationPercentage: 80
     # -- Average memory use, in percent of the memory requests. Empty disables
-    # this target; as for CPU, every container needs a memory request.
+    # this target; as for CPU, every container needs a memory request (or limit).
     targetMemoryUtilizationPercentage: ""
     # -- Advanced: raw autoscaling/v2 metric entries, used instead of the two
     # targets above when non-empty, e.g. custom or external metrics.
@@ -601,7 +602,7 @@ radicale:
     # -- Multi-arch index digest of the tag. Takes precedence over the tag;
     # clear it to float on the tag instead.
     # @default -- pinned, see values.yaml
-    digest: "sha256:e4c0a89c6c00f894c2b4a27daf64f985443e65e8c5ea6f2f397f35eedef7d313"
+    digest: "sha256:af17a9186cd7fc9afb6a1aa0243004c6278247c1ed08f0382a5c17d381a61c2b"
     pullPolicy: "IfNotPresent"
     pullSecrets: []
   # -- Replaces the generated Radicale configuration file entirely when set.

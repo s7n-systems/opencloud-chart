@@ -102,7 +102,7 @@ ingress:
 helm install opencloud . --namespace opencloud -f my-values.yaml
 ```
 
-Bitnami Common is vendored in `charts/`, so a checkout needs no dependency download. To install a published version, replace `.` with `oci://ghcr.io/s7n-systems/charts/opencloud` and add `--version 0.7.3`.
+Bitnami Common is vendored in `charts/`, so a checkout needs no dependency download. To install a published version, replace `.` with `oci://ghcr.io/s7n-systems/charts/opencloud` and add `--version 0.7.4`.
 
 The chart validates required settings and credential references during rendering. It cannot verify that Secrets exist, storage can be provisioned or external services are reachable. For an example with Keycloak, S3, SMTP and Collabora, see [examples/keycloak-s3.yaml](examples/keycloak-s3.yaml).
 
@@ -111,7 +111,7 @@ The chart validates required settings and credential references during rendering
 The release workflow signs published chart digests with cosign 3, which stores the signature as an OCI referrer in the new bundle format; verify with cosign 3 or newer (cosign 2 reports "no signatures found"):
 
 ```sh
-cosign verify ghcr.io/s7n-systems/charts/opencloud:0.7.3 \
+cosign verify ghcr.io/s7n-systems/charts/opencloud:0.7.4 \
   --certificate-identity-regexp '^https://github\.com/s7n-systems/opencloud-chart/\.github/workflows/release\.yml@refs/tags/v' \
   --certificate-oidc-issuer https://token.actions.githubusercontent.com
 ```
@@ -231,7 +231,7 @@ In `split`, the StatefulSet runs `storage-users`, `storage-system`, `search` and
 
 Frontend pods run the remaining services, including the proxy, web UI and thumbnails. They use temporary config and cache volumes, with separate `frontend.resources` and scheduling settings. With multiple frontend replicas, the PodDisruptionBudget uses `frontend.podDisruptionBudget.minAvailable`. `frontend.podAntiAffinityPreset: soft` (or `hard`) spreads them across nodes when `frontend.affinity` is empty; `frontend.topologySpreadConstraints` spreads them across zones.
 
-`frontend.autoscaling` scales on CPU (`targetCPUUtilizationPercentage`, default 80) and optionally memory (`targetMemoryUtilizationPercentage`), each in percent of the containers' requests. `metrics` replaces both with raw autoscaling/v2 entries, for example custom or external metrics, and `behavior` sets the scaling behavior; by default, pods are removed one per minute after ten minutes of lower load. The HPA computes utilization over every container in the pod: if one lacks the request, it cannot compute it and does not scale. The chart therefore requires the request on the frontend container, on every `frontend.sidecars` entry and on every native sidecar (an `extraInitContainers` entry with `restartPolicy: Always`, which needs Kubernetes 1.29 or later).
+`frontend.autoscaling` scales on CPU (`targetCPUUtilizationPercentage`, default 80) and optionally memory (`targetMemoryUtilizationPercentage`), each in percent of the containers' requests. `metrics` replaces both with raw autoscaling/v2 entries, for example custom or external metrics, and `behavior` sets the scaling behavior; by default, pods are removed one per minute after ten minutes of lower load. The HPA computes utilization over every container in the pod: if one lacks the request, it cannot compute it and does not scale. The chart therefore requires the request, or a limit, which Kubernetes then uses as the request, on the frontend container, on every `frontend.sidecars` entry and on every native sidecar (an `extraInitContainers` entry with `restartPolicy: Always`, which needs Kubernetes 1.29 or later).
 
 **The storage pod is a single point of failure for file access.** While it restarts, the frontends keep serving the web UI, but file operations fail. After a node failure, Kubernetes must detach the `ReadWriteOnce` volume before the replacement pod starts, which can take several minutes.
 
@@ -483,8 +483,8 @@ Push a `vX.Y.Z` tag matching `version` in `Chart.yaml` to run CI, package the ch
 | frontend.autoscaling.maxReplicas | int | `10` |  |
 | frontend.autoscaling.metrics | list | `[]` | Advanced: raw autoscaling/v2 metric entries, used instead of the two targets above when non-empty, e.g. custom or external metrics. |
 | frontend.autoscaling.minReplicas | int | `2` |  |
-| frontend.autoscaling.targetCPUUtilizationPercentage | int | `80` | Average CPU use, in percent of the CPU requests, above which pods are added. Empty disables this target. Every frontend container, sidecars included, needs resources.requests.cpu: the HPA cannot compute utilization if one lacks it. |
-| frontend.autoscaling.targetMemoryUtilizationPercentage | string | `""` | Average memory use, in percent of the memory requests. Empty disables this target; as for CPU, every container needs a memory request. |
+| frontend.autoscaling.targetCPUUtilizationPercentage | int | `80` | Average CPU use, in percent of the CPU requests, above which pods are added. Empty disables this target. Every frontend container, sidecars included, needs resources.requests.cpu (or limits.cpu, which Kubernetes then uses as the request): the HPA cannot compute utilization if one lacks it. |
+| frontend.autoscaling.targetMemoryUtilizationPercentage | string | `""` | Average memory use, in percent of the memory requests. Empty disables this target; as for CPU, every container needs a memory request (or limit). |
 | frontend.nodeSelector | object | `{}` |  |
 | frontend.podAnnotations | object | `{}` |  |
 | frontend.podAntiAffinityPreset | string | `""` | Spreads the frontend pods across nodes when affinity is left empty: "", "soft" (preferred) or "hard" (required: surplus pods stay pending rather than share a node). |
